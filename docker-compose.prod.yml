@@ -1,0 +1,54 @@
+version: '3.8'
+
+# ──────────────────────────────────────────────────────────────────────────────
+# StitchVault — Production docker-compose
+# Pulls pre-built images from GitHub Container Registry.
+#
+# Usage:
+#   curl -O https://raw.githubusercontent.com/YOUR_USERNAME/stitchvault/main/docker-compose.prod.yml
+#   # Edit YOUR_USERNAME below, or set GITHUB_USER env var
+#   GITHUB_USER=yourusername docker compose -f docker-compose.prod.yml up -d
+#
+# To update to the latest version:
+#   docker compose -f docker-compose.prod.yml pull
+#   docker compose -f docker-compose.prod.yml up -d
+# ──────────────────────────────────────────────────────────────────────────────
+
+services:
+  backend:
+    image: ghcr.io/${GITHUB_USER:-yourusername}/stitchvault-backend:latest
+    container_name: stitchvault-api
+    restart: unless-stopped
+    environment:
+      - DATA_DIR=/data
+      - NODE_ENV=production
+    volumes:
+      - stitchvault-data:/data
+    networks:
+      - stitchvault-net
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3001/api/stats"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+  frontend:
+    image: ghcr.io/${GITHUB_USER:-yourusername}/stitchvault-frontend:latest
+    container_name: stitchvault-ui
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8484}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - stitchvault-net
+
+volumes:
+  stitchvault-data:
+    driver: local
+
+networks:
+  stitchvault-net:
+    driver: bridge

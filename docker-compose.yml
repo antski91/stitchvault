@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    container_name: stitchvault-api
+    restart: unless-stopped
+    environment:
+      - DATA_DIR=/data
+      - NODE_ENV=production
+    volumes:
+      - stitchvault-data:/data
+    networks:
+      - stitchvault-net
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3001/api/stats"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  frontend:
+    build: ./frontend
+    container_name: stitchvault-ui
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8484}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - stitchvault-net
+
+volumes:
+  stitchvault-data:
+    driver: local
+
+networks:
+  stitchvault-net:
+    driver: bridge

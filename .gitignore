@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build output
+frontend/build/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Local data (never commit your database or uploads)
+data/
+backend/data/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+npm-debug.log*
+
+# Docker
+.docker/
